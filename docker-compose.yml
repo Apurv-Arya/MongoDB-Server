@@ -1,0 +1,32 @@
+# docker-compose.yml
+
+version: '3.8'
+
+services:
+  mongodb:
+    # Use the official MongoDB Community Server image
+    image: mongo:latest
+    container_name: mongodb_server
+    restart: unless-stopped
+    
+    # Environment variables for creating the root user and password.
+    # We will set these as secrets in the Coolify UI.
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+      
+    # This maps a volume on your server to the data directory inside the container.
+    # This ensures your data is persistent.
+    # Coolify will manage the creation of this volume ('mongo_data').
+    volumes:
+      - mongo_data:/data/db
+      
+    # Expose the default MongoDB port to the host server.
+    # Coolify can map this to a public port if you wish.
+    ports:
+      - "27017:27017"
+
+# Define the named volume for data persistence.
+volumes:
+  mongo_data:
+    driver: local
